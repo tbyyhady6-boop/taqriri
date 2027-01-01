@@ -10,12 +10,13 @@ jobs:
       - uses: subosito/flutter-action@v2
         with: {channel: stable, flutter-version: '3.35.x'}
       - run: |
+          pick() { grep -l -- "$1" $2 | head -n 1; }
           flutter create --platforms=android --org com.raed --project-name taqriri app
-          cp pubspec*.yaml app/pubspec.yaml
-          cp main*.dart app/lib/main.dart
-          cp icon*.png app/icon.png
+          cp "$(pick '^name: taqriri' 'pubspec*.yaml')" app/pubspec.yaml
+          cp "$(pick webview_flutter_android 'main*.dart')" app/lib/main.dart
+          cp "$(ls icon*.png | head -n 1)" app/icon.png
           mkdir app/assets
-          cp index*.html app/assets/index.html
+          cp "$(pick Saver 'index*.html')" app/assets/index.html
           curl -fsSL https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js -o app/assets/jspdf.js
           G=https://raw.githubusercontent.com/google/fonts/main/ofl/tajawal
           curl -fsSL $G/Tajawal-Regular.ttf -o app/assets/f400.ttf
